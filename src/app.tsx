@@ -9,12 +9,15 @@ import { Sidebar } from './ui/Sidebar'
 import { ScoreView } from './ui/ScoreView'
 import { Transport } from './ui/Transport'
 import { EffectsPanel } from './ui/EffectsPanel'
+import { Fretboard } from './ui/Fretboard'
 import { ExportMenu } from './ui/ExportMenu'
 import { attachKeyboard } from './input/keyboard'
 import { MOD } from './input/shortcuts'
+import { applyThemeToDom } from './editor/view'
 
 export function App() {
   useEffect(() => {
+    applyThemeToDom(store.getState().view.theme)
     void (async () => {
       const files = await listFiles()
       const seeded = await seedExampleTab(files)
@@ -79,23 +82,24 @@ export function App() {
       <header
         style={{
           padding: '0.75rem 1rem',
-          borderBottom: '1px solid #ddd',
+          borderBottom: '1px solid var(--border-color, #ddd)',
           display: 'flex',
           gap: '0.5rem',
           alignItems: 'center',
-          background: '#fff',
+          background: 'var(--bg-panel, #fff)',
         }}
       >
         <strong>fretwork</strong>
-        <span style={{ color: '#888', fontSize: '0.8rem' }}>
-          Click a note · type 0–9 = fret · ↑/↓ switch string · −/+ = length · {MOD}-click to move the
-          playhead · Enter plays from here
+        <span style={{ color: 'var(--text-faint, #888)', fontSize: '0.8rem' }}>
+          Click a note · type 0–9 = fret · ↑/↓ switch string · −/+ = length · Space = play/pause · {MOD}-click to move
+          playhead · Enter plays from here · L = loop
         </span>
         <span style={{ marginLeft: 'auto' }} />
         <ExportMenu />
       </header>
       <Transport />
       <EffectsPanel />
+      <Fretboard />
       <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
         <Sidebar />
         <ScoreView />

@@ -1,5 +1,5 @@
 import { moveBeat, moveString, extendSelection, clearAnchor } from '../editor/selection'
-import { seekToSelection } from '../editor/transport'
+import { seekToSelection, togglePlayPause, toggleLoopSelection } from '../editor/transport'
 import { undo, redo } from '../editor/HistoryRouter'
 import {
   changeSelectedFret,
@@ -7,6 +7,8 @@ import {
   deleteSelectedNote,
   stepSelectedDuration,
   toggleSelectedDot,
+  toggleSelectedTriplet,
+  toggleSelectedTie,
   insertBeatAfterSelection,
   deleteSelectedBeat,
   copySelection,
@@ -74,21 +76,28 @@ export function attachKeyboard(): () => void {
         e.preventDefault()
         return
       case 'ArrowUp':
-        // Alt+↑ moves the selected NOTE up a string; plain ↑ moves the selection. Either way it's
-        // not a range extension, so drop any active range.
+        // Alt+↑ moves the selected NOTE up a string (Shift+Alt+↑ also preserves pitch);
+        // plain ↑ moves the selection. Either way it's not a range extension, so drop any active range.
         clearAnchor()
-        if (e.altKey) moveSelectedNote(-1)
+        if (e.altKey) moveSelectedNote(-1, e.shiftKey)
         else moveString(-1)
         e.preventDefault()
         return
       case 'ArrowDown':
         clearAnchor()
-        if (e.altKey) moveSelectedNote(1)
+        if (e.altKey) moveSelectedNote(1, e.shiftKey)
         else moveString(1)
         e.preventDefault()
         return
+      case ' ':
+      case 'Spacebar':
+        if (!mod && !e.altKey) {
+          togglePlayPause()
+          e.preventDefault()
+        }
+        return
       case 'Enter':
-        seekToSelection()
+        seekToSelection(true)
         e.preventDefault()
         return
       case 'Delete':
@@ -100,9 +109,9 @@ export function attachKeyboard(): () => void {
         return
     }
 
-    // Duration keys (plain, no modifier). `+` only arrives as e.key==='+' with Shift held, so also
-    // accept `=` (same physical key). `-` shortens, `+`/`=` lengthens, `.` toggles the dot.
-    if (!mod) {
+    // Duration & quick-action keys (plain, no modifier). `+` only arrives as e.key==='+' with Shift held, so also
+    // accept `=` (same physical key). `-` shortens, `+`/`=` lengthens, `.` toggles the dot, `/` toggles triplet.
+    if (!mod && !e.altKey) {
       if (e.key === '-') {
         stepSelectedDuration(-1)
         e.preventDefault()
@@ -118,9 +127,26 @@ export function attachKeyboard(): () => void {
         e.preventDefault()
         return
       }
+      if (e.key === '/') {
+        toggleSelectedTriplet()
+        e.preventDefault()
+        return
+      }
       // Insert an empty beat after the selection (no Insert key on a Mac).
       if (e.key.toLowerCase() === 'i') {
         insertBeatAfterSelection()
+        e.preventDefault()
+        return
+      }
+      // Toggle loop on selection / song.
+      if (e.key.toLowerCase() === 'l') {
+        toggleLoopSelection()
+        e.preventDefault()
+        return
+      }
+      // Toggle tie on the selected note.
+      if (e.key.toLowerCase() === 't') {
+        toggleSelectedTie()
         e.preventDefault()
         return
       }

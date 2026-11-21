@@ -32,6 +32,58 @@
  *  alphaTex string 1 = high E4 (64) … string 6 = low E2 (40). */
 export const STANDARD_TUNING_TEX: readonly number[] = [64, 59, 55, 50, 45, 40]
 
+export interface TuningPreset {
+  id: string
+  label: string
+  /** Open string MIDI pitches in alphaTex order (string 1 = highest … string N = lowest). */
+  texPitches: readonly number[]
+  /** alphaTex `\tuning` token string (e.g. `e5 b4 g4 d4 a3 e3`), or null for default 6-string standard. */
+  texHeader: string | null
+  trackName: string
+}
+
+export const TUNING_PRESETS: readonly TuningPreset[] = [
+  {
+    id: 'standard',
+    label: '6-String Standard (E A D G B E)',
+    texPitches: STANDARD_TUNING_TEX,
+    texHeader: null,
+    trackName: 'Guitar',
+  },
+  {
+    id: 'drop-d',
+    label: '6-String Drop D (D A D G B E)',
+    texPitches: [64, 59, 55, 50, 45, 38],
+    texHeader: 'e4 b3 g3 d3 a2 d2',
+    trackName: 'Guitar (Drop D)',
+  },
+  {
+    id: 'eb-standard',
+    label: '6-String Eb Standard (Eb Ab Db Gb Bb Eb)',
+    texPitches: [63, 58, 54, 49, 44, 39],
+    texHeader: 'eb4 bb3 gb3 db3 ab2 eb2',
+    trackName: 'Guitar (Eb)',
+  },
+  {
+    id: '7-string',
+    label: '7-String Standard (B E A D G B E)',
+    texPitches: [64, 59, 55, 50, 45, 40, 35],
+    texHeader: 'e4 b3 g3 d3 a2 e2 b1',
+    trackName: '7-String Guitar',
+  },
+  {
+    id: 'bass-4',
+    label: '4-String Bass (E A D G)',
+    texPitches: [43, 38, 33, 28],
+    texHeader: 'g2 d2 a1 e1',
+    trackName: 'Bass',
+  },
+]
+
+export function getTuningPreset(id?: string): TuningPreset {
+  return TUNING_PRESETS.find((t) => t.id === id) ?? TUNING_PRESETS[0]
+}
+
 /** Highest fret we'll assign. 24 covers a two-octave electric neck; out-of-range pitches are unplayable. */
 export const MAX_FRET = 24
 
@@ -148,4 +200,34 @@ export function assignFrets(
     if (li >= 0) result[i] = chosen[li]
   }
   return result
+}
+
+/**
+ * Assign extra chord tones (beyond the primary melody note) onto distinct free strings near the
+ * primary note's fret. Pure.
+ */
+export function assignChordPositions(
+  primaryPos: FretPosition,
+  extraMidis: readonly number[],
+  tuning: readonly number[] = STANDARD_TUNING_TEX,
+): FretPosition[] {
+  const usedStrings = new Set<number>([primaryPos.string])
+  const out: FretPosition[] = [primaryPos]
+  const anchorFret = primaryPos.fret
+  for (const midi of extraMidis) {
+    const candidates = candidatePositions(midi, tuning).filter((c) => !usedStrings.has(c.string))
+    if (candidates.length === 0) continue
+    // Pick candidate closest to anchorFret (open string has 0 movement cost).
+    candidates.sort((a, b) => {
+      const distA = a.fret === 0 ? 1 : Math.abs(a.fret - anchorFret)
+      const distB = b.fret === 0 ? 1 : Math.abs(b.fret - anchorFret)
+      return distA - distB
+    })
+    const best = candidates[0]
+    // Guard against impossible hand stretches (> 5 frets from fretted anchor).
+    if (anchorFret > 0 && best.fret > 0 && Math.abs(best.fret - anchorFret) > 5) continue
+    usedStrings.add(best.string)
+    out.push(best)
+  }
+  return out
 }

@@ -10,11 +10,20 @@ export type FileMeta = {
   lastOpenedAt: number
 }
 
+export type SpeedTrainerState = {
+  enabled: boolean
+  stepPct: number
+  targetPct: number
+}
+
 export type TransportState = {
   playbackSpeed: number
   metronome: boolean
   countIn: boolean
   playing: boolean
+  looping: boolean
+  loopRange: { fromBar: number; toBar: number } | null
+  speedTrainer: SpeedTrainerState
 }
 
 export type TrackUiState = {
@@ -23,13 +32,18 @@ export type TrackUiState = {
   rendered: boolean
   muted: boolean
   soloed: boolean
+  volume: number
+  transpose: number
 }
 
 export type LayoutModeOption = 'page' | 'horizontal'
+export type ThemeOption = 'light' | 'dark'
 
 export type ViewState = {
   zoom: number
   layoutMode: LayoutModeOption
+  theme: ThemeOption
+  showFretboard: boolean
 }
 
 export type StoreState = {
@@ -65,16 +79,45 @@ type Entry = {
   prev: unknown
 }
 
+const THEME_STORAGE_KEY = 'fretwork:theme'
+
+function loadThemePref(): ThemeOption {
+  try {
+    const v = typeof localStorage !== 'undefined' ? localStorage.getItem(THEME_STORAGE_KEY) : null
+    if (v === 'dark' || v === 'light') return v
+  } catch {
+    // ignore storage access issues
+  }
+  return 'light'
+}
+
+export function saveThemePref(theme: ThemeOption): void {
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.setItem(THEME_STORAGE_KEY, theme)
+  } catch {
+    // ignore
+  }
+}
+
 export const DEFAULT_TRANSPORT: TransportState = {
   playbackSpeed: 1,
   metronome: false,
   countIn: false,
   playing: false,
+  looping: false,
+  loopRange: null,
+  speedTrainer: {
+    enabled: false,
+    stepPct: 5,
+    targetPct: 100,
+  },
 }
 
 export const DEFAULT_VIEW: ViewState = {
   zoom: 1,
   layoutMode: 'page',
+  theme: loadThemePref(),
+  showFretboard: false,
 }
 
 const initialState: StoreState = {

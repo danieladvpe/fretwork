@@ -236,6 +236,14 @@ export class ScoreMutator {
     beat.dots = dots
   }
 
+  /** Set the beat's tuplet ratio (e.g. 3/2 for a triplet, or -1/-1 for none). */
+  changeTuplet(at: BeatRef, numerator: number, denominator: number): void {
+    const beat = resolveBeat(this.score, at)
+    if (!beat) return
+    beat.tupletNumerator = numerator
+    beat.tupletDenominator = denominator
+  }
+
   /**
    * Insert a fresh empty beat (quarter rest) immediately AFTER `at` and return it. Array-position
    * splice — NOT `Voice.insertBeat`, whose `after.index + 1` goes stale finish-free (would misplace

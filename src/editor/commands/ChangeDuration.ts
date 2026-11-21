@@ -93,3 +93,72 @@ export function toggleSelectedDot(): void {
   if (!beat) return
   execute(new ChangeDurationCommand(selection, beat.duration, beat.dots ? 0 : 1))
 }
+
+export type TupletOption = {
+  label: string
+  numerator: number
+  denominator: number
+}
+
+export const TUPLET_OPTIONS: TupletOption[] = [
+  { label: 'None', numerator: -1, denominator: -1 },
+  { label: '3 (Triplet)', numerator: 3, denominator: 2 },
+  { label: '5 (Quintuplet)', numerator: 5, denominator: 4 },
+  { label: '6 (Sextuplet)', numerator: 6, denominator: 4 },
+]
+
+/** Set a beat's tuplet ratio (e.g. 3/2 for triplet, -1/-1 for none). */
+export class ChangeTupletCommand implements Command {
+  readonly relayout = 'voice' as const
+  private priorNum: number | null = null
+  private priorDenom: number | null = null
+  private at: BeatRef
+  private newNum: number
+  private newDenom: number
+
+  constructor(at: BeatRef, newNum: number, newDenom: number) {
+    this.at = at
+    this.newNum = newNum
+    this.newDenom = newDenom
+  }
+
+  apply(score: model.Score): void {
+    const beat = resolveBeat(score, this.at)
+    if (!beat) return
+    if (this.priorNum === null || this.priorDenom === null) {
+      this.priorNum = beat.tupletNumerator
+      this.priorDenom = beat.tupletDenominator
+    }
+    new ScoreMutator(score).changeTuplet(this.at, this.newNum, this.newDenom)
+  }
+
+  undo(score: model.Score): void {
+    if (this.priorNum === null || this.priorDenom === null) return
+    new ScoreMutator(score).changeTuplet(this.at, this.priorNum, this.priorDenom)
+  }
+
+  describe(): string {
+    return this.newNum > 0
+      ? `Set tuplet ${this.newNum}:${this.newDenom} on beat ${this.at.beatIndex}`
+      : `Clear tuplet on beat ${this.at.beatIndex}`
+  }
+}
+
+export function setSelectedTuplet(numerator: number, denominator: number): void {
+  const { selection, api } = store.getState()
+  if (!selection || !api?.score) return
+  const beat = resolveBeat(api.score, selection)
+  if (!beat) return
+  if (beat.tupletNumerator === numerator && beat.tupletDenominator === denominator) return
+  execute(new ChangeTupletCommand(selection, numerator, denominator))
+}
+
+/** Toggle triplet (3:2 ↔ none) on the selected beat. */
+export function toggleSelectedTriplet(): void {
+  const { selection, api } = store.getState()
+  if (!selection || !api?.score) return
+  const beat = resolveBeat(api.score, selection)
+  if (!beat) return
+  const isTriplet = beat.tupletNumerator === 3 && beat.tupletDenominator === 2
+  setSelectedTuplet(isTriplet ? -1 : 3, isTriplet ? -1 : 2)
+}

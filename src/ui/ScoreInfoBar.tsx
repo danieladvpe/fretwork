@@ -43,8 +43,8 @@ export function ScoreInfoBar() {
         gap: '0.75rem',
         alignItems: 'center',
         padding: '0.4rem 1rem',
-        borderBottom: '1px solid #ddd',
-        background: '#fff',
+        borderBottom: '1px solid var(--border-color, #ddd)',
+        background: 'var(--bg-panel, #fff)',
         fontSize: '0.8rem',
       }}
     >

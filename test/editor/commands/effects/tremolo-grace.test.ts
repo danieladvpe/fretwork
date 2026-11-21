@@ -8,6 +8,8 @@ import {
   setSelectedTremolo,
   clearSelectedTremolo,
   setSelectedGrace,
+  canRemoveSelectedGrace,
+  removeSelectedGrace,
 } from '../../../../src/editor/commands'
 import { scoreSnapshot } from '../../../../src/editor/snapshot'
 import { resolveBeat, resolveVoice } from '../../../../src/editor/selection'
@@ -185,5 +187,15 @@ describe('tremolo / grace dispatchers (no-op guards + selection)', () => {
     store.setState({ selectedString: 4 })
     setSelectedGrace()
     expect(store.getState().canUndo).toBe(false)
+  })
+
+  it('removeSelectedGrace removes a preceding grace beat and restores selection index', () => {
+    const voice = resolveVoice(score, at)!
+    setSelectedGrace(model.GraceType.BeforeBeat)
+    expect(voice.beats).toHaveLength(3)
+    expect(canRemoveSelectedGrace(score, store.getState().selection)).toBe(true)
+    removeSelectedGrace()
+    expect(voice.beats).toHaveLength(2)
+    expect(store.getState().selection!.beatIndex).toBe(0)
   })
 })

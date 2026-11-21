@@ -16,7 +16,7 @@ export const MOD = isMac ? '⌘' : 'Ctrl'
 
 export const SHORTCUT_GROUPS: ShortcutGroup[] = [
   {
-    title: 'Move around',
+    title: 'Move around & Playback',
     items: [
       { keys: 'Click', action: 'Select a beat; click a note to also pick its string' },
       { keys: '← / →', action: 'Select previous / next beat' },
@@ -24,7 +24,9 @@ export const SHORTCUT_GROUPS: ShortcutGroup[] = [
       { keys: 'Shift + ← / →', action: 'Extend the selection by one beat (range)' },
       { keys: 'Shift + Click', action: 'Extend the selection to the clicked beat' },
       { keys: `${MOD} + Click`, action: 'Move the playhead to the clicked beat' },
-      { keys: 'Enter', action: 'Play from the selected beat' },
+      { keys: 'Space', action: 'Play / Pause playback' },
+      { keys: 'Enter', action: 'Move playhead to the selected beat and play' },
+      { keys: 'L', action: 'Toggle Loop on selected measure(s) / song' },
     ],
   },
   {
@@ -32,6 +34,8 @@ export const SHORTCUT_GROUPS: ShortcutGroup[] = [
     items: [
       { keys: '0–9', action: 'Set fret (type two digits fast for 10–24)' },
       { keys: 'Alt + ↑ / ↓', action: 'Move the note to the next string (keeps fret)' },
+      { keys: 'Shift + Alt + ↑ / ↓', action: 'Move note to next string preserving pitch (auto-computes fret)' },
+      { keys: 'T', action: 'Toggle tie on the selected note' },
       { keys: 'Delete / Backspace', action: 'Delete the selected note' },
     ],
   },
@@ -41,12 +45,13 @@ export const SHORTCUT_GROUPS: ShortcutGroup[] = [
       { keys: '−', action: 'Shorten duration (whole → … → 32nd)' },
       { keys: '+ / =', action: 'Lengthen duration' },
       { keys: '.', action: 'Toggle dotted' },
+      { keys: '/', action: 'Toggle triplet (3:2 tuplet)' },
       { keys: 'i', action: 'Insert an empty beat after the selection' },
       { keys: `${MOD} + Delete`, action: 'Delete the selected beat' },
     ],
   },
   {
-    title: 'Copy / paste (quite janky, avoid if possible)',
+    title: 'Copy / paste',
     items: [
       { keys: `${MOD} + C`, action: 'Copy the selected beat or range' },
       { keys: `${MOD} + X`, action: 'Cut the selected beat or range' },

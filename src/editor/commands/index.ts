@@ -15,10 +15,15 @@ export {
 } from './DeleteNote'
 export {
   ChangeDurationCommand,
+  ChangeTupletCommand,
   stepSelectedDuration,
   setSelectedDuration,
   toggleSelectedDot,
+  setSelectedTuplet,
+  toggleSelectedTriplet,
   DURATION_LADDER,
+  TUPLET_OPTIONS,
+  type TupletOption,
 } from './ChangeDuration'
 export { InsertBeatCommand, insertBeatAfterSelection } from './InsertBeat'
 export { DeleteBeatCommand, deleteSelectedBeat } from './DeleteBeat'
@@ -34,9 +39,11 @@ export {
 } from './effects/articulation'
 export {
   TieCommand,
+  UntieCommand,
   toggleSelectedLetRing,
   toggleSelectedHammerPull,
   tieSelectedNote,
+  toggleSelectedTie,
   setSelectedSlideOut,
   setSelectedSlideIn,
 } from './effects/linked'
@@ -70,6 +77,8 @@ export {
   InsertGraceBeatCommand,
   GRACE_OPTIONS,
   setSelectedGrace,
+  canRemoveSelectedGrace,
+  removeSelectedGrace,
 } from './effects/Grace'
 export {
   SetChordCommand,

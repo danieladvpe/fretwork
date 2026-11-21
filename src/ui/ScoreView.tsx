@@ -4,10 +4,9 @@ import { createAlphaTab } from '../alphatab/api'
 import { store, DEFAULT_TRANSPORT } from '../editor/store'
 import { useStore } from './hooks/useStore'
 import { getFileBytes } from '../persistence/db'
-import { applyTransportToApi } from '../editor/transport'
+import { applyTransportToApi, seekToBeat, onLoopPassFinished } from '../editor/transport'
 import { syncSoundFont } from '../editor/soundfont'
 import { selectByBeat, selectByNote, setRangeFocusByBeat } from '../editor/selection'
-import { seekToBeat } from '../editor/transport'
 import { clearHistory } from '../editor/HistoryRouter'
 import { SelectionOverlay } from './SelectionOverlay'
 import { ScoreInfoBar } from './ScoreInfoBar'
@@ -40,6 +39,8 @@ export function ScoreView() {
           rendered: true,
           muted: false,
           soloed: false,
+          volume: 1,
+          transpose: 0,
         })),
         selection: null,
         warning: null,
@@ -78,6 +79,9 @@ export function ScoreView() {
       const playing = args.state === synth.PlayerState.Playing
       if (t.playing === playing) return
       store.setState({ transport: { ...t, playing } })
+    })
+    instance.playerFinished.on(() => {
+      onLoopPassFinished()
     })
     apiRef.current = instance
     store.setState({ api: instance })
@@ -146,7 +150,7 @@ export function ScoreView() {
       <ScoreInfoBar />
       <div
         ref={scrollRef}
-        style={{ flex: 1, overflow: 'auto', position: 'relative', background: '#fafafa' }}
+        style={{ flex: 1, overflow: 'auto', position: 'relative', background: 'var(--bg-page, #fafafa)' }}
       >
         <div style={{ padding: '1rem' }}>
           <div style={{ position: 'relative' }}>
@@ -162,12 +166,12 @@ export function ScoreView() {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#888',
+              color: 'var(--text-faint, #888)',
               fontSize: '0.9rem',
               textAlign: 'center',
               pointerEvents: 'none',
               padding: '1rem',
-              background: '#fafafa',
+              background: 'var(--bg-page, #fafafa)',
             }}
           >
             Drop a Guitar Pro file here, or use the sidebar to add one.

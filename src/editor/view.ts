@@ -1,5 +1,5 @@
 import { LayoutMode } from '@coderline/alphatab'
-import { store, type LayoutModeOption } from './store'
+import { store, saveThemePref, type LayoutModeOption, type ThemeOption } from './store'
 
 const ZOOM_DEBOUNCE_MS = 200
 let zoomTimer: ReturnType<typeof setTimeout> | null = null
@@ -24,4 +24,26 @@ export function setLayoutMode(mode: LayoutModeOption): void {
   api.settings.display.layoutMode = mode === 'page' ? LayoutMode.Page : LayoutMode.Horizontal
   api.updateSettings()
   api.render()
+}
+
+export function applyThemeToDom(theme: ThemeOption): void {
+  if (typeof document !== 'undefined') {
+    document.documentElement.dataset.theme = theme
+  }
+}
+
+export function setTheme(theme: ThemeOption): void {
+  saveThemePref(theme)
+  applyThemeToDom(theme)
+  store.setState({ view: { ...store.getState().view, theme } })
+}
+
+export function toggleTheme(): void {
+  const next: ThemeOption = store.getState().view.theme === 'dark' ? 'light' : 'dark'
+  setTheme(next)
+}
+
+export function toggleFretboard(): void {
+  const cur = store.getState().view
+  store.setState({ view: { ...cur, showFretboard: !cur.showFretboard } })
 }

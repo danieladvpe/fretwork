@@ -331,4 +331,22 @@ describe('buildScoreFromNotes', () => {
     expect(beats).toHaveLength(1)
     expect(beats[0].isRest).toBe(true)
   })
+
+  it('supports polyphonic chord transcription and alternate tunings', () => {
+    // E2 (40) + B2 (47) + E3 (52, loud enough to be a real chord tone) at t=0
+    const chordEvents: NoteEventTime[] = [
+      note(40, 0.0, 0.9, 0.48),
+      note(47, 0.01, 0.85, 0.48),
+      note(52, 0.015, 0.8, 0.48),
+    ]
+    const { score, noteCount } = buildScoreFromNotes(chordEvents, 'PowerChord', BPM, 16, {
+      polyphonic: true,
+      tuningId: 'drop-d',
+    })
+    score.finish(new Settings())
+    expect(noteCount).toBeGreaterThanOrEqual(2)
+    expect(score.tracks[0].staves[0].stringTuning.tunings).toEqual([64, 59, 55, 50, 45, 38])
+    const firstBeat = score.tracks[0].staves[0].bars[0].voices[0].beats[0]
+    expect(firstBeat.notes.length).toBeGreaterThanOrEqual(2)
+  })
 })

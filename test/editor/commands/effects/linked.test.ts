@@ -4,7 +4,9 @@ import type { AlphaTabApi } from '@coderline/alphatab'
 import {
   SetNoteEffectCommand,
   TieCommand,
+  UntieCommand,
   tieSelectedNote,
+  toggleSelectedTie,
   setSelectedSlideOut,
 } from '../../../../src/editor/commands'
 import { scoreSnapshot } from '../../../../src/editor/snapshot'
@@ -165,6 +167,20 @@ describe('linked dispatchers: no-op guards', () => {
     resolveNote(score, at, 1)!.isTieDestination = true
     tieSelectedNote()
     expect(store.getState().canUndo).toBe(false) // apply-only: already tied → nothing pushed
+  })
+
+  it('toggleSelectedTie & UntieCommand: ties an untied note and unties a tied note with undo', () => {
+    toggleSelectedTie()
+    expect(resolveNote(score, at, 1)!.isTieDestination).toBe(true)
+    toggleSelectedTie()
+    expect(resolveNote(score, at, 1)!.isTieDestination).toBe(false)
+
+    const untie = new UntieCommand(at, 1)
+    resolveNote(score, at, 1)!.isTieDestination = true
+    untie.apply(score)
+    expect(resolveNote(score, at, 1)!.isTieDestination).toBe(false)
+    untie.undo(score)
+    expect(resolveNote(score, at, 1)!.isTieDestination).toBe(true)
   })
 
   it('setSelectedSlideOut: no-op when picking the already-set type, applies when different', () => {

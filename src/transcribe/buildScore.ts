@@ -22,7 +22,18 @@ import { Settings, importer, model } from '@coderline/alphatab'
 import type { NoteEventTime } from './basicPitch'
 import { quantize, DEFAULT_GRID_DIVISION, type GridDivision, type PlacedNote } from './quantize'
 import { DEFAULT_BPM } from './detectTempo'
-import { assignFrets, type FretPosition } from './fretAssign'
+import {
+  assignFrets,
+  assignChordPositions,
+  getTuningPreset,
+  type FretPosition,
+  type TuningPreset,
+} from './fretAssign'
+
+export interface BuildScoreOptions {
+  polyphonic?: boolean
+  tuningId?: string
+}
 
 export interface BuildScoreResult {
   score: model.Score
@@ -44,29 +55,53 @@ export function buildScoreFromNotes(
   title: string,
   bpm: number = DEFAULT_BPM,
   division: GridDivision = DEFAULT_GRID_DIVISION,
+  options?: BuildScoreOptions,
 ): BuildScoreResult {
-  const { notes: placed, dropped } = quantize(notes, bpm, division)
+  const preset = getTuningPreset(options?.tuningId)
+  const minMidi = Math.min(...preset.texPitches)
+  const { notes: placed, dropped } = quantize(notes, bpm, division, {
+    minMidi,
+    polyphonic: options?.polyphonic ?? false,
+  })
 
   // Assign positions over the whole melody at once so the choice for each note accounts for its
   // neighbours (least hand movement), not just its own lowest fret.
-  const positions = assignFrets(placed.map((p) => p.midi))
-  const playable: (PlacedNote & { pos: FretPosition })[] = []
+  const positions = assignFrets(
+    placed.map((p) => p.midi),
+    preset.texPitches,
+  )
+  const playable: (PlacedNote & { pos: FretPosition; chordPositions?: FretPosition[] })[] = []
   const unplayable: number[] = []
+  let totalNoteCount = 0
   placed.forEach((p, i) => {
     const pos = positions[i]
-    if (pos) playable.push({ ...p, pos })
-    else unplayable.push(p.midi) // skipped → its cells fall into a gap and render as rest
+    if (pos) {
+      const chordPositions =
+        options?.polyphonic && p.chordMidis && p.chordMidis.length > 0
+          ? assignChordPositions(pos, p.chordMidis, preset.texPitches)
+          : undefined
+      totalNoteCount += chordPositions ? chordPositions.length : 1
+      playable.push({ ...p, pos, ...(chordPositions ? { chordPositions } : {}) })
+    } else {
+      unplayable.push(p.midi) // skipped → its cells fall into a gap and render as rest
+    }
   })
 
-  const score = importTex(buildTex(playable, bpm, division), title)
-  return { score, dropped, unplayable, noteCount: playable.length }
+  const score = importTex(buildTex(playable, bpm, division, preset), title, preset.trackName)
+  return { score, dropped, unplayable, noteCount: totalNoteCount }
 }
 
-/** Assemble the alphaTex source: tempo header, then the rendered cell timeline. */
-function buildTex(placed: (PlacedNote & { pos: FretPosition })[], bpm: number, division: GridDivision): string {
+/** Assemble the alphaTex source: tempo/tuning header, then the rendered cell timeline. */
+function buildTex(
+  placed: (PlacedNote & { pos: FretPosition; chordPositions?: FretPosition[] })[],
+  bpm: number,
+  division: GridDivision,
+  preset: TuningPreset,
+): string {
   // No notes placed → a single empty bar (whole rest), same shape as buildBlankScore's blank score.
   const body = placed.length === 0 ? 'r.1' : renderTimeline(placed, division)
-  return `\\tempo ${bpm}\n.\n${body}`
+  const tuningLine = preset.texHeader ? `\n\\tuning ${preset.texHeader}` : ''
+  return `\\tempo ${bpm}${tuningLine}\n.\n${body}`
 }
 
 /** One beat's worth of alphaTex: its length in cells, the duration denominator, and a dot flag. */
@@ -88,8 +123,11 @@ function durationPieces(division: GridDivision): DurationPiece[] {
   return pieces.sort((a, b) => b.cells - a.cells)
 }
 
-/** Render the monophonic cell timeline to alphaTex bars. In 4/4 a bar is `division` cells long. */
-function renderTimeline(placed: (PlacedNote & { pos: FretPosition })[], division: GridDivision): string {
+/** Render the cell timeline to alphaTex bars. In 4/4 a bar is `division` cells long. */
+function renderTimeline(
+  placed: (PlacedNote & { pos: FretPosition; chordPositions?: FretPosition[] })[],
+  division: GridDivision,
+): string {
   const pieces = durationPieces(division)
   const bars: string[][] = []
   const pushToken = (cell: number, token: string) => {
@@ -120,10 +158,15 @@ function renderTimeline(placed: (PlacedNote & { pos: FretPosition })[], division
     if (note.startCell > cursor) {
       emitSpan(cursor, note.startCell, (p) => `r.${p.denominator}${p.dotted ? '{d}' : ''}`)
     }
-    const { fret, string } = note.pos
+    const allPos = note.chordPositions && note.chordPositions.length > 1 ? note.chordPositions : [note.pos]
     // First piece carries the fret; continuations are tie destinations (`-` fret) on the same string.
     emitSpan(note.startCell, note.endCell, (p, first) => {
-      return `${first ? fret : '-'}.${string}.${p.denominator}${p.dotted ? '{d}' : ''}`
+      if (allPos.length === 1) {
+        const { fret, string } = allPos[0]
+        return `${first ? fret : '-'}.${string}.${p.denominator}${p.dotted ? '{d}' : ''}`
+      }
+      const notesGroup = allPos.map(({ fret, string }) => `${first ? fret : '-'}.${string}`).join(' ')
+      return `(${notesGroup}).${p.denominator}${p.dotted ? '{d}' : ''}`
     })
     cursor = note.endCell
   }
@@ -131,12 +174,12 @@ function renderTimeline(placed: (PlacedNote & { pos: FretPosition })[], division
   return bars.map((tokens) => tokens.join(' ')).join(' | ')
 }
 
-function importTex(tex: string, title: string): model.Score {
+function importTex(tex: string, title: string, trackName = 'Guitar'): model.Score {
   const imp = new importer.AlphaTexImporter()
   imp.logErrors = false
   imp.initFromString(tex, new Settings())
   const score = imp.readScore()
   score.title = title
-  if (score.tracks[0]) score.tracks[0].name = 'Guitar'
+  if (score.tracks[0]) score.tracks[0].name = trackName
   return score
 }

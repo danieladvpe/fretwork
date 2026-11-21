@@ -58,16 +58,25 @@ const MIN_MIDI = 40
 const MERGE_GAP_SEC = 0.03
 
 export interface PlacedNote {
-  /** MIDI pitch kept for this note. */
+  /** Primary (loudest) MIDI pitch kept for this note/chord. */
   midi: number
   /** Grid cell of the onset; cell 0 is the first onset in the clip. */
   startCell: number
   /** Exclusive end cell (`endCell - startCell` = length in cells, always ≥ 1). */
   endCell: number
+  /** Optional extra simultaneous MIDI pitches when polyphonic mode is enabled. */
+  chordMidis?: number[]
+}
+
+export interface QuantizeOptions {
+  /** Lowest playable MIDI pitch (defaults to 40 = low E2). */
+  minMidi?: number
+  /** When true, keeps simultaneous chord tones (up to 4 extra notes per attack, filtering direct octave harmonics). */
+  polyphonic?: boolean
 }
 
 export interface QuantizeResult {
-  /** Monophonic notes on the grid, in playback order, non-overlapping. */
+  /** Monophonic (or chord-enriched) notes on the grid, in playback order, non-overlapping. */
   notes: PlacedNote[]
   /** Notes removed before placement (below the amplitude floor, or simultaneous-onset collapse
    *  losers) — kept for a future chord pass / inspection. */
@@ -80,21 +89,25 @@ interface Interval {
   start: number
   end: number
   amplitude: number
+  chordMidis?: number[]
 }
 
-/** Place raw note events onto a monophonic rhythmic grid. Pure. */
+/** Place raw note events onto a rhythmic grid. Pure. */
 export function quantize(
   notes: NoteEventTime[],
   bpm: number,
   division: GridDivision = DEFAULT_GRID_DIVISION,
+  options?: QuantizeOptions,
 ): QuantizeResult {
+  const minMidi = options?.minMidi ?? MIN_MIDI
+  const polyphonic = options?.polyphonic ?? false
   const dropped: NoteEventTime[] = []
   if (notes.length === 0) return { notes: [], dropped }
 
   // 0) Pitch gate: drop unplayable sub-bass before anything else, so it can't raise the amplitude floor
   //    or anchor the grid.
   const inRange: NoteEventTime[] = []
-  for (const n of notes) (n.pitchMidi >= MIN_MIDI ? inRange : dropped).push(n)
+  for (const n of notes) (n.pitchMidi >= minMidi ? inRange : dropped).push(n)
   if (inRange.length === 0) return { notes: [], dropped }
 
   // 1) Amplitude floor.
@@ -119,12 +132,26 @@ export function quantize(
         keep = n
       }
     }
-    for (const n of slot) if (n !== keep) dropped.push(n)
+    const extraMidis: number[] = []
+    for (const n of slot) {
+      if (n === keep) continue
+      if (polyphonic && n.pitchMidi !== keep.pitchMidi) {
+        // Skip quiet direct 1- or 2-octave overtones of the fundamental unless loud enough to be real chord tones.
+        const diff = Math.abs(n.pitchMidi - keep.pitchMidi)
+        const isQuietOctave = (diff === 12 || diff === 24) && n.amplitude < keep.amplitude * 0.65
+        if (!isQuietOctave && !extraMidis.includes(n.pitchMidi) && extraMidis.length < 4) {
+          extraMidis.push(n.pitchMidi)
+          continue
+        }
+      }
+      dropped.push(n)
+    }
     slotted.push({
       midi: keep.pitchMidi,
       start: keep.startTimeSeconds,
       end: keep.startTimeSeconds + keep.durationSeconds,
       amplitude: keep.amplitude,
+      ...(extraMidis.length > 0 ? { chordMidis: extraMidis } : {}),
     })
     i = j
   }
@@ -136,6 +163,7 @@ export function quantize(
     if (prev && prev.midi === n.midi && n.start < prev.end + MERGE_GAP_SEC) {
       prev.end = Math.max(prev.end, n.end)
       prev.amplitude = Math.max(prev.amplitude, n.amplitude)
+      if (n.chordMidis && !prev.chordMidis) prev.chordMidis = n.chordMidis
       continue
     }
     merged.push({ ...n })
@@ -148,7 +176,13 @@ export function quantize(
   for (const m of merged) {
     const startCell = Math.round((m.start - t0) / secPerCell)
     const endCell = Math.max(startCell + 1, Math.round((m.end - t0) / secPerCell))
-    placed.push({ midi: m.midi, startCell, endCell, amplitude: m.amplitude })
+    placed.push({
+      midi: m.midi,
+      startCell,
+      endCell,
+      amplitude: m.amplitude,
+      ...(m.chordMidis ? { chordMidis: m.chordMidis } : {}),
+    })
   }
 
   // 5) Monophonic cleanup on the grid: same-cell collisions → loudest wins; overlaps → truncate.
@@ -173,5 +207,13 @@ export function quantize(
     if (gap > 0 && gap < beatCells) out[k].endCell = out[k + 1].startCell
   }
 
-  return { notes: out.map(({ midi, startCell, endCell }) => ({ midi, startCell, endCell })), dropped }
+  return {
+    notes: out.map(({ midi, startCell, endCell, chordMidis }) => ({
+      midi,
+      startCell,
+      endCell,
+      ...(chordMidis ? { chordMidis } : {}),
+    })),
+    dropped,
+  }
 }

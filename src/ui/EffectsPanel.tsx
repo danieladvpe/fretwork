@@ -13,11 +13,13 @@ import {
   DYNAMICS_LADDER,
   setSelectedDuration,
   toggleSelectedDot,
+  setSelectedTuplet,
+  TUPLET_OPTIONS,
   setSelectedFret,
   MAX_FRET,
   toggleSelectedLetRing,
   toggleSelectedHammerPull,
-  tieSelectedNote,
+  toggleSelectedTie,
   setSelectedSlideOut,
   setSelectedSlideIn,
   BEND_PRESETS,
@@ -34,6 +36,8 @@ import {
   setSelectedHarmonic,
   GRACE_OPTIONS,
   setSelectedGrace,
+  canRemoveSelectedGrace,
+  removeSelectedGrace,
   CHORD_LIBRARY,
   type ChordDef,
   chordPickerEnabled,
@@ -98,6 +102,7 @@ export function EffectsPanel() {
       <Group title="Rhythm">
         <DurationButtons duration={beat?.duration ?? null} disabled={!beat} />
         <Toggle label="Dotted" active={!!beat?.dots} disabled={!beat} onClick={toggleSelectedDot} />
+        <TupletControl beat={beat} disabled={!beat} />
       </Group>
 
       <span style={groupDividerStyle} />
@@ -121,9 +126,8 @@ export function EffectsPanel() {
         <Toggle
           label="Tie"
           active={!!note?.isTieDestination}
-          // Apply-only in 4a: disabled once tied (remove via undo). See TieCommand.
-          disabled={!hasNote || !!note?.isTieDestination}
-          onClick={tieSelectedNote}
+          disabled={!hasNote}
+          onClick={toggleSelectedTie}
         />
         <span style={dividerStyle} />
         <Stepper
@@ -153,7 +157,11 @@ export function EffectsPanel() {
         <TremoloControl beat={beat} active={tremoloActive} disabled={!beat} />
         <Toggle label="Tap" active={!!beat?.tap} disabled={!beat} onClick={toggleSelectedTap} />
         <HarmonicControl note={note} active={harmonicActive} disabled={!hasNote} />
-        <GraceControl disabled={!hasNote} />
+        <GraceControl
+          disabled={!hasNote && !canRemoveSelectedGrace(score, selection)}
+          canAdd={hasNote}
+          canRemove={canRemoveSelectedGrace(score, selection)}
+        />
       </Group>
 
       <span style={groupDividerStyle} />
@@ -424,27 +432,92 @@ function HarmonicControl({
 // Grace is an insertion, not a property of the selected beat (the grace is its own beat), so there's
 // no "active" highlight. Add-only via the panel in 4b-2 (remove with undo) — a scope choice, not a
 // limitation; a "Remove grace" control is a clean follow-up (see InsertGraceBeatCommand's note).
-function GraceControl({ disabled }: { disabled: boolean }) {
+function GraceControl({
+  disabled,
+  canAdd,
+  canRemove,
+}: {
+  disabled: boolean
+  canAdd: boolean
+  canRemove: boolean
+}) {
   const [open, setOpen] = useState(false)
   return (
     <span style={{ position: 'relative', display: 'inline-block' }}>
-      <Toggle label="Grace ▾" active={false} disabled={disabled} onClick={() => setOpen((o) => !o)} />
+      <Toggle label="Grace ▾" active={canRemove} disabled={disabled} onClick={() => setOpen((o) => !o)} />
       {open && !disabled && (
         <>
           <div style={backdropStyle} onClick={() => setOpen(false)} />
           <div style={popoverStyle}>
-            <div style={popLabelStyle}>Add grace note</div>
-            {GRACE_OPTIONS.map((o) => (
-              <PopItem
-                key={o.value}
-                label={o.label}
-                active={false}
-                onClick={() => {
-                  setSelectedGrace(o.value)
-                  setOpen(false)
-                }}
-              />
-            ))}
+            {canAdd && (
+              <>
+                <div style={popLabelStyle}>Add grace note</div>
+                {GRACE_OPTIONS.map((o) => (
+                  <PopItem
+                    key={o.value}
+                    label={o.label}
+                    active={false}
+                    onClick={() => {
+                      setSelectedGrace(o.value)
+                      setOpen(false)
+                    }}
+                  />
+                ))}
+              </>
+            )}
+            {canRemove && (
+              <>
+                <div style={popLabelStyle}>Manage</div>
+                <PopItem
+                  label="Remove grace note"
+                  active={false}
+                  onClick={() => {
+                    removeSelectedGrace()
+                    setOpen(false)
+                  }}
+                />
+              </>
+            )}
+          </div>
+        </>
+      )}
+    </span>
+  )
+}
+
+function TupletControl({ beat, disabled }: { beat: model.Beat | null; disabled: boolean }) {
+  const [open, setOpen] = useState(false)
+  const num = beat?.tupletNumerator ?? -1
+  const denom = beat?.tupletDenominator ?? -1
+  const active = num > 0 && denom > 0 && !(num === 1 && denom === 1)
+  return (
+    <span style={{ position: 'relative', display: 'inline-block' }}>
+      <Toggle
+        label={`Tuplet${active ? `: ${num}` : ''} ▾`}
+        active={active}
+        disabled={disabled}
+        onClick={() => setOpen((o) => !o)}
+      />
+      {open && !disabled && (
+        <>
+          <div style={backdropStyle} onClick={() => setOpen(false)} />
+          <div style={popoverStyle}>
+            <div style={popLabelStyle}>Tuplet (shortcut: /)</div>
+            {TUPLET_OPTIONS.map((o) => {
+              const isOptionActive =
+                o.numerator === -1 ? !active : num === o.numerator && denom === o.denominator
+              return (
+                <PopItem
+                  key={o.label}
+                  label={o.label}
+                  active={isOptionActive}
+                  onClick={() => {
+                    setSelectedTuplet(o.numerator, o.denominator)
+                    setOpen(false)
+                  }}
+                />
+              )
+            })}
           </div>
         </>
       )}
@@ -810,21 +883,21 @@ const barStyle = {
   display: 'flex',
   gap: '0.6rem',
   alignItems: 'center',
-  borderBottom: '1px solid #eee',
-  background: '#fff',
+  borderBottom: '1px solid var(--border-subtle, #eee)',
+  background: 'var(--bg-panel, #fff)',
   fontSize: '0.8rem',
   flexWrap: 'wrap' as const,
 }
 const groupTitleStyle = {
-  color: '#999',
+  color: 'var(--text-faint, #999)',
   fontSize: '0.7rem',
   textTransform: 'uppercase' as const,
   letterSpacing: '0.04em',
   marginRight: '0.15rem',
 }
-const dividerStyle = { width: 1, height: 18, background: '#e2e2e2', margin: '0 0.2rem' }
-const groupDividerStyle = { width: 1, height: 22, background: '#ddd' }
-const hintStyle = { color: '#aaa', fontStyle: 'italic' as const, marginLeft: 'auto' }
+const dividerStyle = { width: 1, height: 18, background: 'var(--border-subtle, #e2e2e2)', margin: '0 0.2rem' }
+const groupDividerStyle = { width: 1, height: 22, background: 'var(--border-color, #ddd)' }
+const hintStyle = { color: 'var(--text-faint, #aaa)', fontStyle: 'italic' as const, marginLeft: 'auto' }
 
 function btnStyle(active: boolean, disabled: boolean) {
   return {
@@ -832,9 +905,9 @@ function btnStyle(active: boolean, disabled: boolean) {
     padding: '3px 8px',
     borderRadius: 4,
     cursor: disabled ? 'default' : 'pointer',
-    border: `1px solid ${active ? '#5a6ee0' : '#ccc'}`,
-    background: disabled ? '#f5f5f5' : active ? '#5a6ee0' : '#fff',
-    color: disabled ? '#bbb' : active ? '#fff' : '#333',
+    border: `1px solid ${active ? 'var(--accent, #5a6ee0)' : 'var(--border-color, #ccc)'}`,
+    background: disabled ? 'var(--bg-subtle, #f5f5f5)' : active ? 'var(--accent, #5a6ee0)' : 'var(--bg-panel, #fff)',
+    color: disabled ? 'var(--text-faint, #bbb)' : active ? '#fff' : 'var(--text-main, #333)',
   }
 }
 
@@ -844,14 +917,17 @@ const numInputStyle = {
   fontSize: '0.78rem',
   padding: '2px 4px',
   borderRadius: 4,
-  border: '1px solid #ccc',
+  border: '1px solid var(--border-color, #ccc)',
+  background: 'var(--bg-panel, #fff)',
+  color: 'var(--text-main, #333)',
 }
 const selectStyle = {
   fontSize: '0.78rem',
   padding: '2px 4px',
   borderRadius: 4,
-  border: '1px solid #ccc',
-  background: '#fff',
+  border: '1px solid var(--border-color, #ccc)',
+  background: 'var(--bg-panel, #fff)',
+  color: 'var(--text-main, #333)',
 }
 
 const backdropStyle = { position: 'fixed' as const, inset: 0, zIndex: 10 }
@@ -861,10 +937,10 @@ const popoverStyle = {
   left: 0,
   marginTop: 4,
   zIndex: 11,
-  background: '#fff',
-  border: '1px solid #ccc',
+  background: 'var(--bg-panel, #fff)',
+  border: '1px solid var(--border-color, #ccc)',
   borderRadius: 6,
-  boxShadow: '0 4px 14px rgba(0,0,0,0.12)',
+  boxShadow: '0 4px 14px rgba(0,0,0,0.22)',
   padding: '4px',
   display: 'flex',
   flexDirection: 'column' as const,

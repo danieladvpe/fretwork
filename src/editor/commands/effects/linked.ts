@@ -103,14 +103,69 @@ export class TieCommand implements Command {
   }
 }
 
+/**
+ * Untie an already-tied note. Tears down `isTieDestination`, `tieOrigin`, and the origin's
+ * `tieDestination` so `finish()` doesn't re-clobber the note; undo re-establishes `isTieDestination`.
+ */
+export class UntieCommand implements Command {
+  readonly relayout = 'voice' as const
+  private captured = false
+  private wasTied = false
+  private at: BeatRef
+  private stringIndex: number
+
+  constructor(at: BeatRef, stringIndex: number) {
+    this.at = at
+    this.stringIndex = stringIndex
+  }
+
+  apply(score: model.Score): void {
+    const note = resolveNote(score, this.at, this.stringIndex)
+    if (!note) return
+    if (!this.captured) {
+      this.wasTied = note.isTieDestination
+      this.captured = true
+    }
+    if (!this.wasTied) return
+    const origin = note.tieOrigin
+    note.isTieDestination = false
+    note.tieOrigin = null
+    if (origin) origin.tieDestination = null
+  }
+
+  undo(score: model.Score): void {
+    if (!this.captured || !this.wasTied) return
+    const note = resolveNote(score, this.at, this.stringIndex)
+    if (!note) return
+    note.isTieDestination = true
+  }
+
+  describe(): string {
+    return `Untie note on beat ${this.at.beatIndex}`
+  }
+}
+
 /** Apply a tie to the selected note (apply-only — see {@link TieCommand}). No-op when the string
- *  is empty or the note is already a tie destination (remove via undo). */
+ *  is empty or the note is already a tie destination. */
 export function tieSelectedNote(): void {
   const { selection, selectedString, api } = store.getState()
   if (!selection || !api?.score) return
   const note = resolveNote(api.score, selection, selectedString)
   if (!note || note.isTieDestination) return
   execute(new TieCommand(selection, selectedString))
+}
+
+/** Toggle tie on the selected note: ties if untied, unties via {@link UntieCommand} if already tied. */
+export function toggleSelectedTie(): void {
+  const { selection, selectedString, api } = store.getState()
+  if (!selection || !api?.score) return
+  const note = resolveNote(api.score, selection, selectedString)
+  if (!note) return
+  if (note.isTieDestination) {
+    execute(new UntieCommand(selection, selectedString))
+  } else {
+    execute(new TieCommand(selection, selectedString))
+  }
 }
 
 function toggleLinkedFlag(key: 'isLetRing' | 'isHammerPullOrigin', label: string): void {

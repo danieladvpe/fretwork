@@ -46,6 +46,8 @@ type VoiceSnapshot = {
 type BeatSnapshot = {
   duration: number // alphaTab Duration enum value
   dots: number // ChangeDuration toggles beat.dots (0 ↔ 1)
+  tupletNumerator: number
+  tupletDenominator: number
   notes: NoteSnapshot[]
   // ── Effect fields (beat-level) ────────────────────────────────────────────────────
   // Settable fields only — never derived pointers/spans. Enums captured as their numeric value.
@@ -109,6 +111,8 @@ export function scoreSnapshot(score: model.Score): ScoreSnapshot {
           beats: voice.beats.map((beat) => ({
             duration: beat.duration,
             dots: beat.dots,
+            tupletNumerator: beat.tupletNumerator,
+            tupletDenominator: beat.tupletDenominator,
             dynamics: beat.dynamics,
             whammyBarType: beat.whammyBarType,
             whammyBarPoints: bendPoints(beat.whammyBarPoints),

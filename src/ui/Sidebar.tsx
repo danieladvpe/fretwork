@@ -5,6 +5,7 @@ import { store } from '../editor/store'
 import { listFiles, touchLastOpened, renameFile, deleteFile } from '../persistence/db'
 import { importFiles } from '../persistence/import'
 import { createBlankScore } from '../persistence/newScore'
+import { TUNING_PRESETS } from '../transcribe/fretAssign'
 import { Tracks } from './Tracks'
 import { KeyboardHelp } from './KeyboardHelp'
 import { TranscribeModal } from './TranscribeModal'
@@ -16,6 +17,9 @@ export function Sidebar() {
   const [editingId, setEditingId] = useState<string | null>(null)
   const [draft, setDraft] = useState('')
   const [transcribeOpen, setTranscribeOpen] = useState(false)
+  const [newOpen, setNewOpen] = useState(false)
+  const [newName, setNewName] = useState('Untitled')
+  const [newTuning, setNewTuning] = useState('standard')
 
   async function onPick(ev: JSX.TargetedEvent<HTMLInputElement, Event>) {
     const input = ev.currentTarget
@@ -25,13 +29,18 @@ export function Sidebar() {
     input.value = ''
   }
 
-  async function onNew() {
-    const input = prompt('Name your new tab', 'Untitled')
-    if (input === null) return // cancelled
-    const name = input.trim() || 'Untitled'
-    const meta = await createBlankScore(name)
+  function onNew() {
+    setNewName('Untitled')
+    setNewTuning('standard')
+    setNewOpen(true)
+  }
+
+  async function confirmNew() {
+    const name = newName.trim() || 'Untitled'
+    const meta = await createBlankScore(name, newTuning)
     const list = await listFiles()
     store.setState({ files: list, currentFileId: meta.id, error: null })
+    setNewOpen(false)
   }
 
   async function open(id: string) {
@@ -76,10 +85,10 @@ export function Sidebar() {
   return (
     <aside
       style={{
-        width: 240,
+        width: 250,
         flexShrink: 0,
-        borderRight: '1px solid #ddd',
-        background: '#fff',
+        borderRight: '1px solid var(--border-color, #ddd)',
+        background: 'var(--bg-panel, #fff)',
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden',
@@ -88,7 +97,7 @@ export function Sidebar() {
       <div
         style={{
           display: 'flex',
-          gap: '0.5rem',
+          gap: '0.4rem',
           alignItems: 'center',
           padding: '0.75rem 0.75rem 0.5rem',
           flexShrink: 0,
@@ -114,6 +123,65 @@ export function Sidebar() {
           onChange={onPick}
         />
       </div>
+      {newOpen && (
+        <div
+          style={{
+            margin: '0 0.75rem 0.5rem',
+            padding: '0.5rem',
+            borderRadius: 6,
+            border: '1px solid var(--border-color, #ccc)',
+            background: 'var(--bg-subtle, #f7f7f7)',
+            fontSize: '0.78rem',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '0.4rem',
+          }}
+        >
+          <strong>New score</strong>
+          <input
+            type="text"
+            value={newName}
+            placeholder="Title"
+            onInput={(e) => setNewName((e.currentTarget as HTMLInputElement).value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') void confirmNew()
+              else if (e.key === 'Escape') setNewOpen(false)
+            }}
+            style={{ padding: '3px 6px', fontSize: '0.8rem', borderRadius: 4, border: '1px solid var(--border-color, #ccc)' }}
+          />
+          <select
+            value={newTuning}
+            onChange={(e) => setNewTuning((e.currentTarget as HTMLSelectElement).value)}
+            style={{ padding: '3px 4px', fontSize: '0.76rem', borderRadius: 4, border: '1px solid var(--border-color, #ccc)' }}
+          >
+            {TUNING_PRESETS.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.label}
+              </option>
+            ))}
+          </select>
+          <div style={{ display: 'flex', gap: '0.4rem', justifyContent: 'flex-end' }}>
+            <button type="button" onClick={() => setNewOpen(false)} style={{ fontSize: '0.75rem' }}>
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => void confirmNew()}
+              style={{
+                fontSize: '0.75rem',
+                background: 'var(--accent, #5a6ee0)',
+                color: '#fff',
+                border: 'none',
+                borderRadius: 4,
+                padding: '3px 8px',
+                cursor: 'pointer',
+              }}
+            >
+              Create
+            </button>
+          </div>
+        </div>
+      )}
       <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '0 0.75rem' }}>
       {files.length === 0 ? (
         <p style={{ fontSize: '0.8rem', color: '#666', lineHeight: 1.4 }}>
@@ -129,7 +197,7 @@ export function Sidebar() {
               <li
                 key={f.id}
                 style={{
-                  background: isCurrent ? '#e8ecff' : 'transparent',
+                  background: isCurrent ? 'var(--accent-bg, #e8ecff)' : 'transparent',
                   borderRadius: 4,
                   padding: '0.4rem 0.5rem',
                   marginBottom: 2,
@@ -198,7 +266,7 @@ export function Sidebar() {
           flexShrink: 0,
           maxHeight: '55%',
           overflowY: 'auto',
-          borderTop: '1px solid #ddd',
+          borderTop: '1px solid var(--border-color, #ddd)',
           padding: '0.25rem 0.75rem 0.75rem',
         }}
       >
@@ -214,8 +282,8 @@ const rowBtnStyle = {
   fontSize: '0.7rem',
   padding: '1px 6px',
   background: 'transparent',
-  border: '1px solid #ccc',
+  border: '1px solid var(--border-color, #ccc)',
   borderRadius: 3,
   cursor: 'pointer',
-  color: '#555',
+  color: 'var(--text-muted, #555)',
 }

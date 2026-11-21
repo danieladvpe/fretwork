@@ -1,5 +1,8 @@
-import { describe, it, expect } from 'vitest'
-import { ChangeStringCommand } from '../../../src/editor/commands'
+import { describe, it, expect, beforeEach } from 'vitest'
+import type { AlphaTabApi } from '@coderline/alphatab'
+import { ChangeStringCommand, moveSelectedNote } from '../../../src/editor/commands'
+import { clearHistory } from '../../../src/editor/HistoryRouter'
+import { store } from '../../../src/editor/store'
 import { scoreSnapshot } from '../../../src/editor/snapshot'
 import { resolveNote } from '../../../src/editor/ScoreMutator'
 import { resolveBeat } from '../../../src/editor/selection'
@@ -52,5 +55,40 @@ describe('ChangeStringCommand', () => {
     cmd.apply(score)
     cmd.undo(score)
     expect(scoreSnapshot(score)).toEqual(original)
+  })
+
+  it('preserves pitch across strings when preservePitch=true (Shift+Alt+↑/↓) and restores original fret on undo', () => {
+    clearHistory()
+    const score = makeMinimalScore({ strings: 6 })
+    const beat = resolveBeat(score, beat0)!
+    // Standard tuning: string 1 (low E = 40), string 2 (A = 45). Vacate string 2.
+    beat.removeNote(beat.getNoteOnString(2)!)
+    resolveNote(score, beat0, 1)!.fret = 7 // B2 (40 + 7 = 47) → on string 2 (A2=45) must land on fret 2
+    const original = scoreSnapshot(score)
+
+    store.setState({
+      api: { score, render() {} } as unknown as AlphaTabApi,
+      selection: beat0,
+      selectedString: 1,
+      canUndo: false,
+      canRedo: false,
+    })
+
+    moveSelectedNote(-1, true) // move up to string 2 preserving pitch
+    expect(store.getState().selectedString).toBe(2)
+    expect(resolveNote(score, beat0, 1)).toBeNull()
+    expect(resolveNote(score, beat0, 2)!.fret).toBe(2)
+
+    // Direct command round-trip test with newFret
+    const score2 = makeMinimalScore({ strings: 6 })
+    resolveBeat(score2, beat0)!.removeNote(resolveBeat(score2, beat0)!.getNoteOnString(2)!)
+    resolveNote(score2, beat0, 1)!.fret = 7
+    const orig2 = scoreSnapshot(score2)
+    const cmd = new ChangeStringCommand(beat0, 1, 2, 2)
+    cmd.apply(score2)
+    expect(resolveNote(score2, beat0, 2)!.fret).toBe(2)
+    cmd.undo(score2)
+    expect(scoreSnapshot(score2)).toEqual(orig2)
+    expect(original).toBeDefined()
   })
 })

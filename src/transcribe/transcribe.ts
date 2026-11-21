@@ -15,7 +15,7 @@ import { decodeToMono22050 } from './decode'
 import { transcribe as runInWorker } from './workerClient'
 import { detectTempo, DEFAULT_BPM } from './detectTempo'
 import { DEFAULT_GRID_DIVISION, type GridDivision } from './quantize'
-import { buildScoreFromNotes } from './buildScore'
+import { buildScoreFromNotes, type BuildScoreOptions } from './buildScore'
 import { exportGp7Bytes } from '../persistence/export'
 import { addFile, listFiles } from '../persistence/db'
 import { store } from '../editor/store'
@@ -68,10 +68,11 @@ export async function openNotesAsNewTab(
   name: string,
   bpm: number,
   division: GridDivision = DEFAULT_GRID_DIVISION,
+  options?: BuildScoreOptions,
 ): Promise<void> {
-  const { score, dropped, unplayable, noteCount } = buildScoreFromNotes(notes, name, bpm, division)
+  const { score, dropped, unplayable, noteCount } = buildScoreFromNotes(notes, name, bpm, division, options)
   console.info(
-    `[transcribe] placed ${noteCount} notes · ${dropped.length} dropped by mono collapse · ${unplayable.length} unplayable`,
+    `[transcribe] placed ${noteCount} notes · ${dropped.length} dropped by collapse · ${unplayable.length} unplayable`,
     { dropped, unplayable },
   )
 

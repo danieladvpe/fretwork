@@ -9,11 +9,14 @@ import {
   DeleteNoteCommand,
   BeatToRestCommand,
   ChangeDurationCommand,
+  ChangeTupletCommand,
+  TUPLET_OPTIONS,
   InsertBeatCommand,
   DeleteBeatCommand,
   SetNoteEffectCommand,
   SetBeatEffectCommand,
   TieCommand,
+  UntieCommand,
   SetBendCommand,
   SetWhammyCommand,
   SetTremoloCommand,
@@ -135,6 +138,18 @@ const genChangeDuration: Generator = (score, rand) => {
   return new ChangeDurationCommand(p.at, duration, rand() < 0.5 ? 1 : 0)
 }
 
+/** Set a random beat's tuplet to a different value from TUPLET_OPTIONS. */
+const genChangeTuplet: Generator = (score, rand) => {
+  const p = pickBeat(score, rand)
+  if (!p) return null
+  const choices = TUPLET_OPTIONS.filter(
+    (o) => !(o.numerator === p.beat.tupletNumerator && o.denominator === p.beat.tupletDenominator),
+  )
+  if (choices.length === 0) return null
+  const o = pick(rand, choices)
+  return new ChangeTupletCommand(p.at, o.numerator, o.denominator)
+}
+
 /** Insert an empty beat after a random beat. (Structural: round-trips finish-free because
  *  resolveBeat/snapshot read array position; structural-integrity.test.ts guards index/chain.) */
 const genInsertBeat: Generator = (score, rand) => {
@@ -181,7 +196,7 @@ const genTie: Generator = (score, rand) => {
   const p = pickBeat(score, rand)
   if (!p || p.beat.notes.length === 0) return null
   const note = pick(rand, p.beat.notes)
-  if (note.isTieDestination) return null // apply-only, matches the dispatcher
+  if (note.isTieDestination) return new UntieCommand(p.at, note.string)
   return new TieCommand(p.at, note.string)
 }
 
@@ -378,6 +393,7 @@ const GENERATORS: Generator[] = [
   genDeleteNote,
   genBeatToRest,
   genChangeDuration,
+  genChangeTuplet,
   genInsertBeat,
   genDeleteBeat,
   noteFlagGen('isPalmMute', 'voice'),

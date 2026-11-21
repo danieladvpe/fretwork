@@ -2,8 +2,9 @@ import { model } from '@coderline/alphatab'
 import type { Command } from '../../CommandStack'
 import { store } from '../../store'
 import { ScoreMutator, resolveNote } from '../../ScoreMutator'
-import { resolveVoice, type BeatRef } from '../../selection'
+import { resolveBeat, resolveVoice, type BeatRef } from '../../selection'
 import { execute } from '../../HistoryRouter'
+import { DeleteBeatCommand } from '../DeleteBeat'
 
 /**
  * Grace notes. Unlike the other effects this is **not** a field write: a real GP grace
@@ -70,11 +71,6 @@ export class InsertGraceBeatCommand implements Command {
   }
 }
 
-/** The grace placements the panel offers. There's no "None"/remove item — grace is **add-only via the
- *  panel** in 4b-2 (remove with undo). NB this is a SCOPE choice, not a forced one: unlike a tie (whose
- *  removal is genuinely irreversible because finish() overwrites the destination's pitch), a grace beat
- *  is a self-contained beat and could be removed by deleting it — a "Remove grace" control is a clean
- *  follow-up if the owner wants panel-side removal. (Flagged to the owner.) */
 export const GRACE_OPTIONS: { label: string; value: model.GraceType }[] = [
   { label: 'Before beat', value: model.GraceType.BeforeBeat },
   { label: 'On beat', value: model.GraceType.OnBeat },
@@ -92,4 +88,39 @@ export function setSelectedGrace(graceType: model.GraceType = model.GraceType.Be
   if (!note) return
   execute(new InsertGraceBeatCommand(selection, selectedString, graceType))
   store.setState({ selection: { ...selection, beatIndex: selection.beatIndex + 1 } })
+}
+
+/** True if the selected beat itself is a grace beat, OR is immediately preceded by a grace beat in the same voice. */
+export function canRemoveSelectedGrace(score: model.Score | null, selection: BeatRef | null): boolean {
+  if (!score || !selection) return false
+  const voice = resolveVoice(score, selection)
+  if (!voice || voice.beats.length <= 1) return false
+  const cur = resolveBeat(score, selection)
+  if (cur && cur.graceType !== model.GraceType.None) return true
+  if (selection.beatIndex > 0) {
+    const prev = voice.beats[selection.beatIndex - 1]
+    if (prev && prev.graceType !== model.GraceType.None) return true
+  }
+  return false
+}
+
+/** Remove the grace beat at (or immediately preceding) the current selection. */
+export function removeSelectedGrace(): void {
+  const { selection, api } = store.getState()
+  if (!selection || !api?.score) return
+  const voice = resolveVoice(api.score, selection)
+  if (!voice || voice.beats.length <= 1) return
+  const cur = resolveBeat(api.score, selection)
+  if (cur && cur.graceType !== model.GraceType.None) {
+    execute(new DeleteBeatCommand(selection))
+    return
+  }
+  if (selection.beatIndex > 0) {
+    const prevRef: BeatRef = { ...selection, beatIndex: selection.beatIndex - 1 }
+    const prev = voice.beats[prevRef.beatIndex]
+    if (prev && prev.graceType !== model.GraceType.None) {
+      execute(new DeleteBeatCommand(prevRef))
+      store.setState({ selection: prevRef })
+    }
+  }
 }

@@ -5,6 +5,7 @@ import { analyzeClip, openNotesAsNewTab, stem, type AnalyzedClip } from '../tran
 import type { TranscribeOptions } from '../transcribe/basicPitch'
 import { DEFAULT_BPM } from '../transcribe/detectTempo'
 import { DEFAULT_GRID_DIVISION, GRID_DIVISIONS, type GridDivision } from '../transcribe/quantize'
+import { TUNING_PRESETS } from '../transcribe/fretAssign'
 import { startRecording, type RecorderHandle } from '../transcribe/record'
 
 // Cap on clip length (uploads) and recording duration — guards memory and amortizes the model
@@ -74,6 +75,8 @@ export function TranscribeModal({ onClose }: { onClose: () => void }) {
   // Finest rhythm subdivision notes snap to. Like the BPM override, changing it only rebuilds the
   // score from the cached notes — no re-inference.
   const [division, setDivision] = useState<GridDivision>(DEFAULT_GRID_DIVISION)
+  const [polyphonic, setPolyphonic] = useState(false)
+  const [tuningId, setTuningId] = useState('standard')
   // basic-pitch detection thresholds. Changing any of these invalidates a prior analysis (they're
   // consumed inside the worker), so Transcribe must re-run — see invalidateAnalysis.
   const [onsetThresh, setOnsetThresh] = useState(THRESHOLD_DEFAULTS.onsetThresh)
@@ -242,7 +245,7 @@ export function TranscribeModal({ onClose }: { onClose: () => void }) {
     setPhase('creating')
     try {
       const name = clip.name === 'Recording' ? 'Recording' : stem(clip.name)
-      await openNotesAsNewTab(analysis.notes, name, bpm, division)
+      await openNotesAsNewTab(analysis.notes, name, bpm, division, { polyphonic, tuningId })
       onClose() // the new tab is now the current file (openNotesAsNewTab set the store)
     } catch (e) {
       console.error('[transcribe] create failed', e)
@@ -313,7 +316,7 @@ export function TranscribeModal({ onClose }: { onClose: () => void }) {
           }}
         >
           ⚠ Any audio works, but results are best on a <strong>single instrument playing one note at a
-          time</strong>. Chords and full mixes won't transcribe cleanly yet.
+            time</strong>. Chords and full mixes won't transcribe cleanly yet.
         </div>
 
         <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.75rem' }}>
@@ -516,6 +519,30 @@ export function TranscribeModal({ onClose }: { onClose: () => void }) {
                 ))}
               </select>
               <span style={{ fontSize: '0.75rem', color: '#999' }}>finest rhythm to snap to</span>
+            </label>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '0.5rem' }}>
+              <span>Tuning:</span>
+              <select
+                value={tuningId}
+                disabled={busy}
+                onChange={(e) => setTuningId((e.currentTarget as HTMLSelectElement).value)}
+                style={{ padding: '0.25rem 0.4rem', border: '1px solid #ccc', borderRadius: 4, flex: 1 }}
+              >
+                {TUNING_PRESETS.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '0.5rem' }}>
+              <input
+                type="checkbox"
+                checked={polyphonic}
+                disabled={busy}
+                onChange={(e) => setPolyphonic((e.currentTarget as HTMLInputElement).checked)}
+              />
+              <span>Polyphonic / Chords (keep simultaneous chord tones across strings)</span>
             </label>
             <div style={{ fontSize: '0.75rem', color: '#999', marginTop: 4 }}>
               {analysis.detectedBpm === null &&

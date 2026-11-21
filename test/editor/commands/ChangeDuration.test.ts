@@ -2,8 +2,10 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import { model } from '@coderline/alphatab'
 import {
   ChangeDurationCommand,
+  ChangeTupletCommand,
   stepSelectedDuration,
   toggleSelectedDot,
+  toggleSelectedTriplet,
 } from '../../../src/editor/commands'
 import { clearHistory } from '../../../src/editor/HistoryRouter'
 import { scoreSnapshot } from '../../../src/editor/snapshot'
@@ -88,5 +90,20 @@ describe('stepSelectedDuration / toggleSelectedDot (dispatchers)', () => {
     expect(resolveBeat(score, beat0)!.dots).toBe(1)
     toggleSelectedDot()
     expect(resolveBeat(score, beat0)!.dots).toBe(0)
+  })
+
+  it('ChangeTupletCommand & toggleSelectedTriplet set 3:2 and restore -1:-1', () => {
+    const original = scoreSnapshot(score)
+    const cmd = new ChangeTupletCommand(beat0, 3, 2)
+    cmd.apply(score)
+    expect(resolveBeat(score, beat0)!.tupletNumerator).toBe(3)
+    expect(resolveBeat(score, beat0)!.tupletDenominator).toBe(2)
+    cmd.undo(score)
+    expect(scoreSnapshot(score)).toEqual(original)
+
+    toggleSelectedTriplet()
+    expect(resolveBeat(score, beat0)!.tupletNumerator).toBe(3)
+    toggleSelectedTriplet()
+    expect(resolveBeat(score, beat0)!.tupletNumerator).toBe(-1)
   })
 })

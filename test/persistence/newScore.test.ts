@@ -53,4 +53,15 @@ describe('buildBlankScore', () => {
     const note = rb.notes.find((n) => n.string === 1)!
     expect(note.fret).toBe(3)
   })
+
+  it('supports alternate tuning presets (Drop D, 7-String, Bass)', () => {
+    const dropD = buildBlankScore('Heavy', 'drop-d')
+    expect(dropD.tracks[0].staves[0].stringTuning.tunings).toEqual([64, 59, 55, 50, 45, 38])
+
+    const seven = buildBlankScore('Djent', '7-string')
+    expect(seven.tracks[0].staves[0].stringTuning.tunings).toHaveLength(7)
+
+    const bass = buildBlankScore('Groove', 'bass-4')
+    expect(bass.tracks[0].staves[0].stringTuning.tunings).toEqual([43, 38, 33, 28])
+  })
 })

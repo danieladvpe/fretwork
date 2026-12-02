@@ -1,0 +1,133 @@
+\title "Brisa de Outono (MPB 6/8)"
+\artist "Exemplo MPB Acustico"
+\tempo 86
+\track ("Violao Base (Harmonia Acustica)" "Violao")
+\staff {score tabs}
+\instrument 25
+\tuning (e4 b3 g3 d3 a2 e2)
+\ks C
+\ts (6 8)
+(3.5{lr} 0.3{lr}).8{ch "C7M" txt "[Intro]"} 2.4{lr}.8 0.3{lr}.8 0.1{lr}.8 0.3{lr}.8 2.4{lr}.8 |
+(0.5{lr} 0.3{lr}).8{ch "Am7"} 2.4{lr}.8 0.3{lr}.8 0.1{lr}.8 0.3{lr}.8 2.4{lr}.8 |
+(0.4{lr} 1.2{lr}).8{ch "Dm7"} 2.3{lr}.8 1.2{lr}.8 1.1{lr}.8 1.2{lr}.8 2.3{lr}.8 |
+(3.6{lr} 4.3{lr}).8{ch "G7(b13)"} 3.4{lr}.8 4.3{lr}.8 4.2{lr}.8 4.3{lr}.8 3.4{lr}.8 |
+(3.5{lr} 0.3{lr}).8{ch "C7M" txt "[Verso 1] Quando a brisa"} 2.4{lr}.8 0.3{lr}.8 0.1{lr}.8 0.3{lr}.8 2.4{lr}.8 |
+(0.6{lr} 2.4{lr}).8{ch "C/E" txt "desce devagar no cais"} 3.5{lr}.8 2.4{lr}.8 0.1{lr}.8 2.4{lr}.8 3.5{lr}.8 |
+(3.4{lr} 1.2{lr}).8{ch "F7M" txt "O violao desenha o"} 2.3{lr}.8 1.2{lr}.8 0.1{lr}.8 1.2{lr}.8 2.3{lr}.8 |
+(0.5{lr} 2.3{lr}).8{ch "F/A" txt "que a voz nao diz"} 3.4{lr}.8 2.3{lr}.8 0.1{lr}.8 2.3{lr}.8 3.4{lr}.8 |
+(0.4{lr} 1.2{lr}).8{ch "Dm7" txt "Cada acorde suave abre"} 2.3{lr}.8 1.2{lr}.8 1.1{lr}.8 1.2{lr}.8 2.3{lr}.8 |
+(3.6{lr} 0.4{lr}).8{ch "G7(9)" txt "a tarde em paz"} 2.5{lr}.8 0.4{lr}.8 1.1{lr}.8 0.4{lr}.8 2.5{lr}.8 |
+(0.6{lr} 0.4{lr}).8{ch "Em7" txt "Num balanco lento"} 2.5{lr}.8 0.4{lr}.8 0.1{lr}.8 0.4{lr}.8 2.5{lr}.8 |
+(0.5{lr} 0.3{lr}).8{ch "A7(b13)" txt "que a memoria quis"} 2.4{lr}.8 0.3{lr}.8 1.1{lr}.8 0.3{lr}.8 2.4{lr}.8 |
+(0.4{lr} 2.3{lr} 1.2{lr} 1.1{lr}).4{ch "Dm7" txt "[Refrao] Vem ouvir o tempo"} (2.3{lr} 1.2{lr} 1.1{lr}).8 (0.4{lr} 2.3{lr} 1.2{lr} 1.1{lr}).8 (2.3{lr} 1.2{lr} 1.1{lr}).8 (1.2{lr} 1.1{lr}).8 |
+(3.6{lr} 2.5{lr} 0.4{lr} 2.3{lr} 0.2{lr} 1.1{lr}).4{ch "G7(9)" txt "respirar em seis por oito"} (2.3{lr} 0.2{lr} 1.1{lr}).8 (3.6{lr} 2.5{lr} 0.4{lr} 2.3{lr} 0.2{lr} 1.1{lr}).8 (2.3{lr} 0.2{lr} 1.1{lr}).8 (0.2{lr} 1.1{lr}).8 |
+(3.5{lr} 2.4{lr} 2.3{lr} 3.2{lr} 3.1{lr}).4{ch "C6/9" txt "Deixa a corda"} (2.3{lr} 3.2{lr} 3.1{lr}).8 (3.5{lr} 2.4{lr} 2.3{lr} 3.2{lr} 3.1{lr}).8 (2.3{lr} 3.2{lr} 3.1{lr}).8 (3.2{lr} 3.1{lr}).8 |
+(2.5{lr} 0.4{lr} 0.3{lr} 3.2{lr} 3.1{lr}).4{ch "G/B" txt "solta iluminar o tom"} (0.3{lr} 3.2{lr} 3.1{lr}).8 (2.5{lr} 0.4{lr} 0.3{lr} 3.2{lr} 3.1{lr}).8 (0.3{lr} 3.2{lr} 3.1{lr}).8 (3.2{lr} 3.1{lr}).8 |
+(0.5{lr} 2.4{lr} 0.3{lr} 1.2{lr} 3.1{lr}).4{ch "Am7" txt "No compasso"} (0.3{lr} 1.2{lr} 3.1{lr}).8 (0.5{lr} 2.4{lr} 0.3{lr} 1.2{lr} 3.1{lr}).8 (0.3{lr} 1.2{lr} 3.1{lr}).8 (1.2{lr} 3.1{lr}).8 |
+(3.6{lr} 0.5{lr} 2.4{lr} 2.3{lr} 1.2{lr} 0.1{lr}).4{ch "Am/G" txt "calmo desse violao"} (2.3{lr} 1.2{lr} 0.1{lr}).8 (3.6{lr} 0.5{lr} 2.4{lr} 2.3{lr} 1.2{lr} 0.1{lr}).8 (2.3{lr} 1.2{lr} 0.1{lr}).8 (1.2{lr} 0.1{lr}).8 |
+(2.5{lr} 3.4{lr} 2.3{lr} 3.2{lr} 1.1{lr}).4{ch "Bm7(b5)" txt "Bate o peito"} (2.3{lr} 3.2{lr} 1.1{lr}).8 (2.5{lr} 3.4{lr} 2.3{lr} 3.2{lr} 1.1{lr}).8 (2.3{lr} 3.2{lr} 1.1{lr}).8 (3.2{lr} 1.1{lr}).8 |
+(0.6{lr} 2.5{lr} 0.4{lr} 1.3{lr} 1.2{lr} 0.1{lr}).4{ch "E7(b13)" txt "inteiro no mesmo refrão"} (1.3{lr} 1.2{lr} 0.1{lr}).8 (0.6{lr} 2.5{lr} 0.4{lr} 1.3{lr} 1.2{lr} 0.1{lr}).8 (1.3{lr} 1.2{lr} 0.1{lr}).8 (1.2{lr} 0.1{lr}).8 |
+(3.4{lr} 2.3{lr} 1.2{lr} 0.1{lr}).4{ch "F7M" txt "[Solo]"} (2.3{lr} 1.2{lr} 0.1{lr}).8 (3.4{lr} 2.3{lr} 1.2{lr} 0.1{lr}).8 (2.3{lr} 1.2{lr} 0.1{lr}).8 (1.2{lr} 0.1{lr}).8 |
+(1.6{lr} 3.5{lr} 1.4{lr} 1.3{lr} 1.2{lr} 1.1{lr}).4{ch "Fm7"} (1.3{lr} 1.2{lr} 1.1{lr}).8 (1.6{lr} 3.5{lr} 1.4{lr} 1.3{lr} 1.2{lr} 1.1{lr}).8 (1.3{lr} 1.2{lr} 1.1{lr}).8 (1.2{lr} 1.1{lr}).8 |
+(0.6{lr} 3.5{lr} 2.4{lr} 0.3{lr} 1.2{lr} 0.1{lr}).4{ch "C/E"} (0.3{lr} 1.2{lr} 0.1{lr}).8 (0.6{lr} 3.5{lr} 2.4{lr} 0.3{lr} 1.2{lr} 0.1{lr}).8 (0.3{lr} 1.2{lr} 0.1{lr}).8 (1.2{lr} 0.1{lr}).8 |
+(0.5{lr} 2.4{lr} 0.3{lr} 0.2{lr} 0.1{lr}).4{ch "A7(9)"} (0.3{lr} 0.2{lr} 0.1{lr}).8 (0.5{lr} 2.4{lr} 0.3{lr} 0.2{lr} 0.1{lr}).8 (0.3{lr} 0.2{lr} 0.1{lr}).8 (0.2{lr} 0.1{lr}).8 |
+(0.4{lr} 2.3{lr} 1.2{lr} 1.1{lr}).4{ch "Dm7"} (2.3{lr} 1.2{lr} 1.1{lr}).8 (0.4{lr} 2.3{lr} 1.2{lr} 1.1{lr}).8 (2.3{lr} 1.2{lr} 1.1{lr}).8 (1.2{lr} 1.1{lr}).8 |
+(3.6{lr} 3.4{lr} 4.3{lr} 4.2{lr}).4{ch "G7(b13)"} (3.4{lr} 4.3{lr} 4.2{lr}).8 (3.6{lr} 3.4{lr} 4.3{lr} 4.2{lr}).8 (3.4{lr} 4.3{lr} 4.2{lr}).8 (4.3{lr} 4.2{lr}).8 |
+(3.5{lr} 2.4{lr} 2.3{lr} 3.2{lr} 0.1{lr}).4{ch "C6/9"} (2.3{lr} 3.2{lr} 0.1{lr}).8 (3.5{lr} 2.4{lr} 2.3{lr} 3.2{lr} 0.1{lr}).8 (2.3{lr} 3.2{lr} 0.1{lr}).8 (3.2{lr} 0.1{lr}).8 |
+(3.5{lr} 2.4{lr} 0.3{lr} 0.2{lr} 0.1{lr}).4{ch "C7M"} (0.3{lr} 0.2{lr} 0.1{lr}).8 (3.5{lr} 2.4{lr} 0.3{lr} 0.2{lr} 0.1{lr}).8 (0.3{lr} 0.2{lr} 0.1{lr}).8 (0.2{lr} 0.1{lr}).8 |
+\track ("Linha de Baixo" "Baixo")
+\staff {score tabs}
+\instrument 33
+\tuning (g2 d2 a1 e1)
+3.3.4{d} 0.1.8 5.1.8 1.3.8 |
+0.3.4{d} 2.2.8 2.1.8 4.3.8 |
+0.2.4{d} 2.1.8 7.1.8 4.2.8 |
+3.4.4{d} 0.2.8 0.1.8 2.3.8 |
+3.3.4{d} 0.1.8 5.1.8 1.2.8 |
+0.4.4{d} 2.3.8 2.2.8 0.4.8 |
+1.4.4{d} 3.3.8 3.2.8 4.4.8 |
+0.3.4{d} 2.2.8 2.1.8 4.3.8 |
+0.2.4{d} 2.1.8 7.1.8 4.2.8 |
+3.4.4{d} 0.2.8 0.1.8 1.4.8 |
+0.4.4{d} 2.3.8 2.2.8 4.4.8 |
+0.3.4{d} 2.2.8 2.1.8 4.3.8 |
+0.2.4 2.1.8 7.1.8 2.1.8 4.2.8 |
+3.4.4 0.2.8 0.1.8 0.2.8 2.3.8 |
+3.3.4 0.1.8 5.1.8 0.1.8 3.3.8 |
+2.3.4 4.2.8 4.1.8 4.2.8 1.3.8 |
+0.3.4 2.2.8 2.1.8 2.2.8 4.4.8 |
+3.4.4 0.2.8 0.1.8 0.2.8 1.3.8 |
+2.3.4 4.2.8 4.1.8 4.2.8 1.2.8 |
+0.4.4 2.3.8 2.2.8 2.3.8 0.4.8 |
+1.4.4 3.3.8 3.2.8 3.3.8 3.3.8 |
+1.4.4 3.3.8 3.2.8 3.3.8 1.4.8 |
+0.4.4 2.3.8 2.2.8 2.3.8 4.4.8 |
+0.3.4 2.2.8 2.1.8 2.2.8 4.3.8 |
+0.2.4 2.1.8 7.1.8 2.1.8 4.2.8 |
+3.4.4 0.2.8 0.1.8 0.2.8 2.3.8 |
+3.3.4 0.1.8 5.1.8 0.1.8 0.1.8 |
+3.3.4 0.1.8 5.1.8 0.1.8 0.1.8 |
+\track ("Segunda Guitarra / Riffs / Solos" "Riffs")
+\staff {score tabs}
+\instrument 24
+\tuning (e4 b3 g3 d3 a2 e2)
+7.3{h}.8 9.3.8 5.2{sl}.8 8.2.8 5.1{v}.4 |
+10.1{h}.8 8.1.8 10.1{b (0 2)}.8 8.1.8 5.1{v}.4 |
+7.3{h}.8 9.3.8 5.2{sl}.8 8.2.8 5.1{v}.4 |
+8.1{h}.8 5.1.8 8.1{b (0 2)}.8 5.1.8 8.2{v}.4 |
+r.4{d} 5.2{lr}.4{d} |
+r.4 7.3{h}.8 9.3.8 5.2{v}.4 |
+r.4{d} 8.2{lr}.4{d} |
+r.4 5.2{h}.8 8.2.8 8.2{v}.4 |
+r.4{d} 5.2{lr}.4{d} |
+r.4 8.2{h}.8 10.2.8 5.1{v}.4 |
+r.4{d} 8.2{lr}.4{d} |
+r.4 5.1{h}.8 8.1.8 8.1{v}.4 |
+r.4 5.2{h}.8 8.2.8 5.1{v}.4 |
+r.4 5.1{sl}.8 8.1.8 10.1{v}.4 |
+r.4 5.2{h}.8 8.2.8 5.1{v}.4 |
+r.4 5.1{sl}.8 8.1.8 10.1{v}.4 |
+r.4 8.1{h}.8 10.1.8 12.1{v}.4 |
+r.4 8.1{sl}.8 10.1.8 12.1{v}.4 |
+r.4 8.1{h}.8 10.1.8 12.1{v}.4 |
+r.4 8.2{sl}.8 10.2.8 8.1{v}.4 |
+5.2{h}.8 8.2.8 8.2{sl}.8 10.2.8 8.1{v}.4 |
+10.2{h}.8 8.2.8 10.2{b (0 2)}.8 8.2.8 5.2{v}.4 |
+7.3{h}.8 9.3.8 5.2{sl}.8 8.2.8 5.1{v}.4 |
+10.1{h}.8 8.1.8 10.1{b (0 2)}.8 8.1.8 5.1{v}.4 |
+7.3{h}.8 9.3.8 5.2{sl}.8 8.2.8 5.1{v}.4 |
+8.1{h}.8 5.1.8 8.1{b (0 2)}.8 5.1.8 8.2{v}.4 |
+7.3{h}.8 9.3.8 5.2{sl}.8 8.2.8 5.1{v}.4 |
+8.2{h}.8 5.2.8 8.2{b (0 2)}.8 5.2.8 7.3{v}.4 |
+\track ("Percussao Acustica" "Perc")
+\staff {score}
+\instrument percussion
+\articulation defaults
+(KickHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 (SnareSideStick HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 |
+(KickHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 (SnareSideStick HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 |
+(KickHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 (SnareSideStick HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 |
+(KickHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 (SnareSideStick HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 |
+(KickHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 (SnareSideStick HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 |
+(KickHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 (SnareSideStick HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 |
+(KickHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 (SnareSideStick HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 |
+(KickHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 (SnareSideStick HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 |
+(KickHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 (SnareSideStick HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 |
+(KickHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 (SnareSideStick HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 |
+(KickHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 (SnareSideStick HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 |
+(KickHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 (SnareSideStick HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 |
+(KickHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 (SnareHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 |
+(KickHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 (SnareHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 |
+(KickHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 (SnareHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 |
+(KickHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 (SnareHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 |
+(KickHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 (SnareHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 |
+(KickHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 (SnareHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 |
+(KickHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 (SnareHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 |
+(KickHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 (SnareHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 |
+(KickHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 (SnareHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 |
+(KickHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 (SnareHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 |
+(KickHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 (SnareHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 |
+(KickHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 (SnareHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 |
+(KickHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 (SnareHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 |
+(KickHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 (SnareHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 |
+(KickHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 (SnareHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 |
+(KickHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 (SnareHit HiHatClosed).8 HiHatClosed.8 HiHatClosed.8 |

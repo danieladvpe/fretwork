@@ -10,6 +10,7 @@ import { selectByBeat, selectByNote, setRangeFocusByBeat } from '../editor/selec
 import { clearHistory } from '../editor/HistoryRouter'
 import { SelectionOverlay } from './SelectionOverlay'
 import { ScoreInfoBar } from './ScoreInfoBar'
+import { consumePendingTrackMutes } from '../arranger/acousticArranger'
 
 export function ScoreView() {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -32,12 +33,13 @@ export function ScoreView() {
       lastScore = score
       // New score → old BeatRefs are meaningless; drop selection and undo history.
       clearHistory()
+      const pendingMutes = new Set(consumePendingTrackMutes())
       store.setState({
         tracks: score.tracks.map((t) => ({
           index: t.index,
           name: t.name,
           rendered: true,
-          muted: false,
+          muted: pendingMutes.has(t.index),
           soloed: false,
           volume: 1,
           transpose: 0,
@@ -45,6 +47,10 @@ export function ScoreView() {
         selection: null,
         warning: null,
       })
+      for (const idx of pendingMutes) {
+        const track = score.tracks[idx]
+        if (track) instance.changeTrackMute([track], true)
+      }
       applyTransportToApi(instance, store.getState().transport)
     })
     // beatMouseDown/noteMouseDown carry no modifier keys, so capture them off the raw event here.

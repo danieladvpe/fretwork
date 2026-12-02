@@ -1,0 +1,33 @@
+Title: Brisa de Outono (MPB 6/8)
+Artist: Exemplo MPB Acustico
+BPM: 86
+Compasso: 6/8
+
+[Intro]
+C7M      Am7      Dm7      G7(b13)
+
+[Verso 1]
+C7M              C/E
+Quando a brisa desce devagar no cais
+F7M              F/A
+O violao desenha o que a voz nao diz
+Dm7              G7(9)
+Cada acorde suave abre a tarde em paz
+Em7              A7(b13)
+Num balanco lento que a memoria quis
+
+[Refrao]
+Dm7              G7(9)
+Vem ouvir o tempo respirar em seis por oito
+C6/9             G/B
+Deixa a corda solta iluminar o tom
+Am7              Am/G
+No compasso calmo desse violao
+Bm7(b5)          E7(b13)
+Bate o peito inteiro no mesmo refrão
+
+[Solo]
+F7M              Fm7
+C/E              A7(9)
+Dm7              G7(b13)
+C6/9             C7M

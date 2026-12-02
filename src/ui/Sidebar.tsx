@@ -9,14 +9,17 @@ import { TUNING_PRESETS } from '../transcribe/fretAssign'
 import { Tracks } from './Tracks'
 import { KeyboardHelp } from './KeyboardHelp'
 import { TranscribeModal } from './TranscribeModal'
+import { AcousticArrangerModal, type AcousticModalTab } from './AcousticArrangerModal'
 
 export function Sidebar() {
   const files = useStore((s) => s.files)
   const currentFileId = useStore((s) => s.currentFileId)
+  const hasLoadedScore = useStore((s) => s.tracks.length > 0)
   const inputRef = useRef<HTMLInputElement>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [draft, setDraft] = useState('')
   const [transcribeOpen, setTranscribeOpen] = useState(false)
+  const [acousticTab, setAcousticTab] = useState<AcousticModalTab | null>(null)
   const [newOpen, setNewOpen] = useState(false)
   const [newName, setNewName] = useState('Untitled')
   const [newTuning, setNewTuning] = useState('standard')
@@ -97,8 +100,9 @@ export function Sidebar() {
       <div
         style={{
           display: 'flex',
-          gap: '0.4rem',
+          gap: '0.35rem',
           alignItems: 'center',
+          flexWrap: 'wrap',
           padding: '0.75rem 0.75rem 0.5rem',
           flexShrink: 0,
         }}
@@ -113,6 +117,45 @@ export function Sidebar() {
         </button>
         <button type="button" onClick={() => setTranscribeOpen(true)}>
           Transcribe…
+        </button>
+        <button
+          type="button"
+          onClick={() => setAcousticTab('chord-sheet')}
+          title="Gerar Versão Acústica Completa (3 ou 4 trilhas) a partir de uma cifra"
+          style={{
+            background: 'var(--accent, #5a6ee0)',
+            color: '#fff',
+            border: 'none',
+            borderRadius: 4,
+            padding: '2px 7px',
+            cursor: 'pointer',
+            fontSize: '0.78rem',
+            fontWeight: 600,
+          }}
+        >
+          Acústico…
+        </button>
+        <button
+          type="button"
+          disabled={!hasLoadedScore}
+          onClick={() => setAcousticTab('current-score')}
+          title={
+            hasLoadedScore
+              ? 'Adaptar a tablatura aberta no player para Versão Acústica Completa (nova faixa)'
+              : 'Carregue uma tablatura primeiro para adaptar para acústico'
+          }
+          style={{
+            background: hasLoadedScore ? '#15803d' : 'var(--bg-subtle, #eee)',
+            color: hasLoadedScore ? '#fff' : 'var(--text-faint, #aaa)',
+            border: 'none',
+            borderRadius: 4,
+            padding: '2px 7px',
+            cursor: hasLoadedScore ? 'pointer' : 'default',
+            fontSize: '0.76rem',
+            fontWeight: 600,
+          }}
+        >
+          Adaptar Tab…
         </button>
         <input
           ref={inputRef}
@@ -274,6 +317,9 @@ export function Sidebar() {
         <KeyboardHelp />
       </div>
       {transcribeOpen && <TranscribeModal onClose={() => setTranscribeOpen(false)} />}
+      {acousticTab && (
+        <AcousticArrangerModal initialTab={acousticTab} onClose={() => setAcousticTab(null)} />
+      )}
     </aside>
   )
 }
